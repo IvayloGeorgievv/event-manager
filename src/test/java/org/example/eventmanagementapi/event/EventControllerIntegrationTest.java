@@ -15,8 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,38 +46,14 @@ class EventControllerIntegrationTest {
     @DisplayName("POST /api/events - Successfully create event")
     void createEvent_ShouldReturnCreated_WhenValidPayload() throws Exception {
         UUID eventId = UUID.randomUUID();
-        UUID venueId = UUID.randomUUID();
-        LocalDateTime eventDate = LocalDateTime.now().plusDays(10);
 
-        EventRequestDTO request = new EventRequestDTO(
-                "Event",
-                BigDecimal.valueOf(80.0),
-                eventDate,
-                venueId,
-                List.of()
-        );
+        EventRequestDTO request = new EventRequestDTO("Event", EventCategory.CONCERT, "Event description", "https://example.com/event.jpg", List.of());
 
-        EventSummaryResponseDTO response = new EventSummaryResponseDTO(
-                eventId,
-                "Event",
-                BigDecimal.valueOf(80.0),
-                eventDate,
-                venueId,
-                "Grand Hall",
-                "Sofia",
-                List.of()
-        );
+        EventSummaryResponseDTO response = new EventSummaryResponseDTO(eventId, "Event", EventCategory.CONCERT, "Event description", "https://example.com/event.jpg", List.of(), false);
 
         when(eventService.createEvent(any(EventRequestDTO.class))).thenReturn(response);
 
-        mockMvc.perform(post("/api/events")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(eventId.toString()))
-                .andExpect(jsonPath("$.title").value("Event"))
-                .andExpect(jsonPath("$.basePrice").value(80.0));
-
+        mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request))).andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(eventId.toString())).andExpect(jsonPath("$.title").value("Event")).andExpect(jsonPath("$.category").value("CONCERT"));
     }
 
     @Test
@@ -87,13 +61,8 @@ class EventControllerIntegrationTest {
     void getEventById_ShouldReturnNotFound_WhenEventDoesNotExist() throws Exception {
         UUID nonExistentId = UUID.randomUUID();
 
-        when(eventService.getEventById(nonExistentId))
-                .thenThrow(new ResourceNotFoundException("Active event not found with ID: " + nonExistentId));
+        when(eventService.getEventById(nonExistentId)).thenThrow(new ResourceNotFoundException("Active event not found with ID: " + nonExistentId));
 
-        mockMvc.perform(get("/api/events/{id}", nonExistentId)
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.message").value("Active event not found"));
+        mockMvc.perform(get("/api/events/{id}", nonExistentId).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404)).andExpect(jsonPath("$.message").value("Active event not found"));
     }
 }

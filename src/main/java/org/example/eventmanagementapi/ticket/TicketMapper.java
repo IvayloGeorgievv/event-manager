@@ -10,35 +10,22 @@ interface TicketMapper {
 
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "userName", expression = "java(ticket.getUser().getFirstName() + \" \" + ticket.getUser().getLastName())")
-    @Mapping(target = "eventId", source = "event.id")
-    @Mapping(target = "eventTitle", source = "event.title")
+    @Mapping(target = "eventId", source = "schedule.event.id")
+    @Mapping(target = "eventTitle", source = "schedule.event.title")
+    @Mapping(target = "scheduleId", source = "schedule.id")
+    @Mapping(target = "venueId", source = "schedule.venue.id")
+    @Mapping(target = "venueName", source = "schedule.venue.name")
+    @Mapping(target = "cityName", source = "schedule.venue.building.city")
+    @Mapping(target = "dateAndTime", source = "schedule.dateAndTime")
     TicketResponseDTO toResponseDTO(Ticket ticket);
 
     @Mapping(target = "ticketId", source = "id")
-    @Mapping(target = "eventId", source = "event.id")
-    @Mapping(target = "eventTitle", source = "event.title")
-    @Mapping(target = "eventDateAndTime", source = "event.dateAndTime")
-    @Mapping(target = "venueName", source = "event.venue.name")
-    @Mapping(target = "cityName", source = "event.venue.building.city")
+    @Mapping(target = "eventId", source = "schedule.event.id")
+    @Mapping(target = "eventTitle", source = "schedule.event.title")
+    @Mapping(target = "scheduleId", source = "schedule.id")
+    @Mapping(target = "dateAndTime", source = "schedule.dateAndTime")
+    @Mapping(target = "venueId", source = "schedule.venue.id")
+    @Mapping(target = "venueName", source = "schedule.venue.name")
+    @Mapping(target = "cityName", source = "schedule.venue.building.city")
     UserTicketResponseDTO toUserTicketDTO(Ticket ticket);
-
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "version", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "deleted", ignore = true)
-    @Mapping(target = "user", ignore = true)
-    @Mapping(target = "event", ignore = true)
-    @Mapping(target = "pricePaid", ignore = true)
-    void updateTicketFromDto(TicketRequestDTO ticketRequestDTO, @MappingTarget Ticket ticket);
-
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "version", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "deleted", ignore = true)
-    @Mapping(target = "user", ignore = true)
-    @Mapping(target = "event", ignore = true)
-    @Mapping(target = "pricePaid", ignore = true)
-    Ticket toEntity(TicketRequestDTO ticketRequestDTO);
 }

@@ -6,12 +6,16 @@ import org.example.eventmanagementapi.auth.dto.RegisterRequestDTO;
 import org.example.eventmanagementapi.building.BuildingService;
 import org.example.eventmanagementapi.building.dto.BuildingRequestDTO;
 import org.example.eventmanagementapi.building.dto.BuildingResponseDTO;
-import org.example.eventmanagementapi.user.User;
-import org.example.eventmanagementapi.user.UserRepository;
+import org.example.eventmanagementapi.event.EventCategory;
 import org.example.eventmanagementapi.event.EventService;
 import org.example.eventmanagementapi.event.dto.EventRequestDTO;
 import org.example.eventmanagementapi.event.dto.EventSummaryResponseDTO;
+import org.example.eventmanagementapi.eventSchedule.EventScheduleFacade;
+import org.example.eventmanagementapi.eventSchedule.dto.EventScheduleRequestDTO;
+import org.example.eventmanagementapi.eventSchedule.dto.EventScheduleResponseDTO;
 import org.example.eventmanagementapi.ticket.dto.TicketRequestDTO;
+import org.example.eventmanagementapi.user.User;
+import org.example.eventmanagementapi.user.UserRepository;
 import org.example.eventmanagementapi.venue.VenueService;
 import org.example.eventmanagementapi.venue.dto.VenueRequestDTO;
 import org.example.eventmanagementapi.venue.dto.VenueResponseDTO;
@@ -51,6 +55,9 @@ class TicketE2EIntegrationTest {
     private EventService eventService;
 
     @Autowired
+    private EventScheduleFacade eventScheduleFacade;
+
+    @Autowired
     private AuthService authService;
 
     @Autowired
@@ -60,52 +67,28 @@ class TicketE2EIntegrationTest {
 
     @Test
     @WithMockUser
-    @DisplayName("E2E: Buy Ticket flow -> Updates Event sold count -> Rejects duplicate seat booking")
+    @DisplayName("E2E: Buy Ticket flow -> Uses Event Schedule -> Rejects duplicate seat booking")
     void buyTicketFlow_E2E() throws Exception {
         // 1. Arrange DB entities
-        final BuildingResponseDTO building = buildingService.createBuilding(
-                new BuildingRequestDTO("Arena Center", "Sofia", "Main Ave 1")
-        );
+        final BuildingResponseDTO building = buildingService.createBuilding(new BuildingRequestDTO("Arena Center", "Sofia", "Main Ave 1"));
 
-        final VenueResponseDTO venue = venueService.createVenue(
-                new VenueRequestDTO("Hall 1", 50, building.id())
-        );
+        final VenueResponseDTO venue = venueService.createVenue(new VenueRequestDTO("Hall 1", 50, building.id()));
 
-        final EventSummaryResponseDTO event = eventService.createEvent(
-                new EventRequestDTO("Rock Odyssey", BigDecimal.valueOf(75.0), LocalDateTime.now().plusDays(10), venue.id(), List.of())
-        );
+        final EventSummaryResponseDTO event = eventService.createEvent(new EventRequestDTO("Rock Odyssey", EventCategory.CONCERT, "Rock concert", null, List.of()));
+
+        final EventScheduleResponseDTO schedule = eventScheduleFacade.createSchedule(event.id(), new EventScheduleRequestDTO(venue.id(), LocalDateTime.now().plusDays(10), new BigDecimal("75.00")));
 
         // Register user via AuthService
-        authService.register(
-                new RegisterRequestDTO(
-                        "Petar",
-                        "Dimitrov",
-                        "petar.e2e@example.com",
-                        "StrongPass123!"
-                )
-        );
+        authService.register(new RegisterRequestDTO("Petar", "Dimitrov", "petar.e2e@example.com", "StrongPass123!"));
 
-        final User user = userRepository.findByEmailAndDeletedFalse("petar.e2e@example.com")
-                .orElseThrow();
+        final User user = userRepository.findByEmailAndDeletedFalse("petar.e2e@example.com").orElseThrow();
 
-        final TicketRequestDTO ticketRequest = new TicketRequestDTO(user.getId(), event.id(), "A-1");
+        final TicketRequestDTO ticketRequest = new TicketRequestDTO(user.getId(), schedule.id(), "A-1");
 
         // 2. Buy ticket via HTTP POST
-        mockMvc.perform(post("/api/tickets")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(ticketRequest)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNotEmpty())
-                .andExpect(jsonPath("$.seatNumber").value("A-1"))
-                .andExpect(jsonPath("$.eventTitle").value("Rock Odyssey"))
-                .andExpect(jsonPath("$.userName").value("Petar Dimitrov"))
-                .andExpect(jsonPath("$.pricePaid").value(75.0));
+        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(ticketRequest))).andExpect(status().isCreated()).andExpect(jsonPath("$.id").isNotEmpty()).andExpect(jsonPath("$.scheduleId").value(schedule.id().toString())).andExpect(jsonPath("$.seatNumber").value("A-1")).andExpect(jsonPath("$.eventTitle").value("Rock Odyssey")).andExpect(jsonPath("$.userName").value("Petar Dimitrov")).andExpect(jsonPath("$.pricePaid").value(112.50));
 
         // Try to again buy the same place -> 409 Conflict
-        mockMvc.perform(post("/api/tickets")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(ticketRequest)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Seat is already booked!"));
+        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(ticketRequest))).andExpect(status().isConflict()).andExpect(jsonPath("$.message").value("SeatA-1 is already booked!"));
     }
 }

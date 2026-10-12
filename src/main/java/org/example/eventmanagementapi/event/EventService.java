@@ -4,13 +4,9 @@ import org.example.eventmanagementapi.event.dto.EventFilterDTO;
 import org.example.eventmanagementapi.event.dto.EventRequestDTO;
 import org.example.eventmanagementapi.event.dto.EventResponseDTO;
 import org.example.eventmanagementapi.event.dto.EventSummaryResponseDTO;
-import org.example.eventmanagementapi.event.dto.ShowScheduleDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.math.BigDecimal;
-import java.util.List;
 import java.util.UUID;
 
 public interface EventService {
@@ -23,8 +19,6 @@ public interface EventService {
 
     Page<EventSummaryResponseDTO> getEvents(EventFilterDTO filter, Pageable pageable);
 
-    List<ShowScheduleDTO> getSchedulesForEvent(UUID eventId);
-
     EventResponseDTO uploadEventImage(UUID eventId, MultipartFile file);
 
     EventResponseDTO updateEvent(UUID id, EventRequestDTO request);
@@ -32,8 +26,6 @@ public interface EventService {
     void addPerformerToEvent(UUID eventId, UUID performerId);
 
     void removePerformerFromEvent(UUID eventId, UUID performerId);
-
-    BigDecimal calculateTotalRevenueForEvent(UUID eventId);
 
     void softDeleteEvent(UUID eventId);
 

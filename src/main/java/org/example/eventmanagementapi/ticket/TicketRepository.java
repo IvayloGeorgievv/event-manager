@@ -15,22 +15,32 @@ import java.util.UUID;
 @Repository
 interface TicketRepository extends JpaRepository<Ticket, UUID> {
 
+    @EntityGraph(attributePaths = {"user", "schedule", "schedule.event", "schedule.venue", "schedule.venue.building"})
     Optional<Ticket> findByIdAndDeletedFalse(UUID id);
 
-    Optional<Ticket> findByEventIdAndSeatNumber(UUID eventId, String seatNumber);
+    Optional<Ticket> findByScheduleIdAndSeatNumber(UUID scheduleId, String seatNumber);
 
-    @EntityGraph(attributePaths = {"event", "event.venue", "event.venue.building"})
+    boolean existsByScheduleIdAndSeatNumberAndDeletedFalse(UUID scheduleId, String seatNumber);
+
+    @EntityGraph(attributePaths = {"schedule", "schedule.event", "schedule.venue", "schedule.venue.building"})
     Page<Ticket> findByUserIdAndDeletedFalse(UUID userId, Pageable pageable);
 
-    List<Ticket> findByEventIdAndDeletedFalse(UUID eventId);
+    List<Ticket> findByScheduleEventIdAndDeletedFalse(UUID eventId);
+
+    List<Ticket> findByScheduleIdAndDeletedFalse(UUID scheduleId);
 
     @Query("""
             SELECT t.seatNumber
             FROM Ticket t
-            WHERE t.event.id = :eventId
-            AND t.deleted = false
+            WHERE t.schedule.id = :scheduleId
+              AND t.deleted = false
             """)
-    List<String> findBookedSeatNumbersByEventId(@Param("eventId") UUID eventId);
+    List<String> findBookedSeatNumbersByScheduleId(@Param("scheduleId") UUID scheduleId);
 
-    boolean existsByEventIdAndSeatNumberAndDeletedFalse(UUID eventId, String seatNumber);
+    long countByScheduleIdAndDeletedFalse(UUID scheduleId);
+
+    boolean existsByScheduleId(UUID scheduleId);
+
+    boolean existsByScheduleEventIdAndDeletedFalse(UUID eventId);
+
 }

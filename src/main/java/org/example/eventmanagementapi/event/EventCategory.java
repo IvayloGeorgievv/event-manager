@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 
 public enum EventCategory {
     THEATRE,
-    CONCERTS,
-    MUSICALS;
+    CONCERT,
+    MUSICAL;
 
     @JsonCreator
     public static EventCategory fromString(String value) {

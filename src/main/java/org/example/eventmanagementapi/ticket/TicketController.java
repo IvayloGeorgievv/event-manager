@@ -1,4 +1,5 @@
 package org.example.eventmanagementapi.ticket;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.eventmanagementapi.ticket.dto.BatchTicketPurchaseRequestDTO;
@@ -28,29 +29,25 @@ public class TicketController {
 
     @PostMapping
     public ResponseEntity<TicketResponseDTO> buyTicket(@Valid @RequestBody TicketRequestDTO request) {
-        TicketResponseDTO ticket = ticketService.buyTicket(request);
+        final TicketResponseDTO ticket = ticketService.buyTicket(request);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(ticket);
     }
 
     @PostMapping("/purchase")
-    public ResponseEntity<List<TicketResponseDTO>> purchaseTicketsBatch(
-            @Valid @RequestBody BatchTicketPurchaseRequestDTO request,
-            @AuthenticationPrincipal UserDetails userDetails
-    ) {
-        List<TicketResponseDTO> purchased = ticketService.purchaseTicketsBatch(request, userDetails.getUsername());
+    public ResponseEntity<List<TicketResponseDTO>> purchaseTicketsBatch(@Valid @RequestBody BatchTicketPurchaseRequestDTO request, @AuthenticationPrincipal UserDetails userDetails) {
+        final List<TicketResponseDTO> purchased = ticketService.purchaseTicketsBatch(request, userDetails.getUsername());
+
         return ResponseEntity.status(HttpStatus.CREATED).body(purchased);
     }
 
-    @GetMapping("/event/{eventId}/booked-seats")
-    public ResponseEntity<List<String>> getBookedSeatsForEvent(@PathVariable UUID eventId) {
-        return ResponseEntity.ok(ticketService.getBookedSeatsForEvent(eventId));
+    @GetMapping("/schedule/{scheduleId}/booked-seats")
+    public ResponseEntity<List<String>> getBookedSeatsForSchedule(@PathVariable UUID scheduleId) {
+        return ResponseEntity.ok(ticketService.getBookedSeatsForSchedule(scheduleId));
     }
 
     @GetMapping("/my")
-    public ResponseEntity<Page<UserTicketResponseDTO>> getMyTickets(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
-    ) {
+    public ResponseEntity<Page<UserTicketResponseDTO>> getMyTickets(@AuthenticationPrincipal UserDetails userDetails, @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(ticketService.getMyTickets(userDetails.getUsername(), pageable));
     }
 
@@ -59,17 +56,16 @@ public class TicketController {
         return ResponseEntity.ok(ticketService.getTicketById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/user/{userId}")
-    public ResponseEntity<Page<UserTicketResponseDTO>> getTicketsByUserId(
-            @PathVariable UUID userId,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
-    ) {
+    public ResponseEntity<Page<UserTicketResponseDTO>> getTicketsByUserId(@PathVariable UUID userId, @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(ticketService.getTicketsByUser(userId, pageable));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelTicket(@PathVariable UUID id) {
         ticketService.cancelTicket(id);
+
         return ResponseEntity.noContent().build();
     }
 
@@ -77,12 +73,7 @@ public class TicketController {
     @DeleteMapping("/{id}/hard")
     public ResponseEntity<Void> hardDeleteTicket(@PathVariable UUID id) {
         ticketService.hardDeleteTicket(id);
-        return ResponseEntity.noContent().build();
-    }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PatchMapping("/{id}/restore")
-    public ResponseEntity<TicketResponseDTO> restoreTicket(@PathVariable UUID id) {
-        return ResponseEntity.ok(ticketService.restoreTicket(id));
+        return ResponseEntity.noContent().build();
     }
 }

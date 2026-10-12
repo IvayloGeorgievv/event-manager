@@ -10,8 +10,8 @@ public record TicketRequestDTO(
         @NotNull(message = "User ID is required")
         UUID userId,
 
-        @NotNull(message = "Event ID is required")
-        UUID eventId,
+        @NotNull(message = "Schedule ID is required")
+        UUID scheduleId,
 
         @NotBlank(message = "Seat number is required")
         @Size(max = 50)

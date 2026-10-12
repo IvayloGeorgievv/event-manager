@@ -20,31 +20,11 @@ import java.util.UUID;
 public interface EventRepository extends JpaRepository<Event, UUID>, JpaSpecificationExecutor<Event> {
 
     @Override
-    @EntityGraph(attributePaths = {"venue", "venue.building", "performers"})
+    @EntityGraph(attributePaths = {"performers"})
     Page<Event> findAll(Specification<Event> spec, Pageable pageable);
 
+    @EntityGraph(attributePaths = {"performers"})
     Optional<Event> findByIdAndDeletedFalse(UUID id);
 
     boolean existsByIdAndDeletedFalse(UUID id);
-
-    @Query("""
-            SELECT DISTINCT e
-            FROM Event e
-            JOIN FETCH e.venue v
-            JOIN FETCH v.building
-            LEFT JOIN FETCH e.performers
-            WHERE LOWER(e.title) = LOWER(:title)
-            AND e.dateAndTime >= :now
-            AND e.deleted = false
-            ORDER BY e.dateAndTime ASC
-            """)
-    List<Event> findSchedulesByTitle(@Param("title") String title, @Param("now") LocalDateTime now);
-
-    @Query("""
-            SELECT COALESCE(SUM(t.pricePaid), 0)
-            FROM Ticket t
-            WHERE t.event.id = :eventId
-            AND t.deleted = false
-            """)
-    BigDecimal calculateTotalRevenueForEvent(@Param("eventId") UUID eventId);
 }

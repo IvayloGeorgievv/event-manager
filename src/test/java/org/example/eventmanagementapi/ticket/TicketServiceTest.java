@@ -1,15 +1,18 @@
 package org.example.eventmanagementapi.ticket;
 
-import org.example.eventmanagementapi.user.UserService;
-import org.example.eventmanagementapi.user.Role;
-import org.example.eventmanagementapi.event.EventDeletedEvent;
-import org.example.eventmanagementapi.common.exception.BusinessLogicException;
-import org.example.eventmanagementapi.event.EventService;
 import org.example.eventmanagementapi.building.Building;
-import org.example.eventmanagementapi.user.User;
+import org.example.eventmanagementapi.common.exception.BusinessLogicException;
 import org.example.eventmanagementapi.event.Event;
+import org.example.eventmanagementapi.event.EventCategory;
+import org.example.eventmanagementapi.event.EventDeletedEvent;
+import org.example.eventmanagementapi.eventSchedule.EventSchedule;
+import org.example.eventmanagementapi.eventSchedule.EventScheduleDeletedEvent;
+import org.example.eventmanagementapi.eventSchedule.EventScheduleService;
 import org.example.eventmanagementapi.ticket.dto.TicketRequestDTO;
 import org.example.eventmanagementapi.ticket.dto.TicketResponseDTO;
+import org.example.eventmanagementapi.user.Role;
+import org.example.eventmanagementapi.user.User;
+import org.example.eventmanagementapi.user.UserService;
 import org.example.eventmanagementapi.venue.Venue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +34,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,7 +54,7 @@ class TicketServiceTest {
     private UserService userService;
 
     @Mock
-    private EventService eventService;
+    private EventScheduleService eventScheduleService;
 
     @Spy
     private TicketMapper ticketMapper = Mappers.getMapper(TicketMapper.class);
@@ -61,51 +65,44 @@ class TicketServiceTest {
     // Field-Level to be reachable for each Test
     private UUID userId;
     private UUID eventId;
+    private UUID scheduleId;
+    private UUID venueId;
     private UUID ticketId;
     private String seatNumber;
     private TicketRequestDTO ticketRequestDTO;
     private User user;
     private Event event;
+    private EventSchedule schedule;
 
     @BeforeEach
     void setUp() {
         //Arrange
         userId = UUID.randomUUID();
         eventId = UUID.randomUUID();
+        scheduleId = UUID.randomUUID();
+        venueId = UUID.randomUUID();
         ticketId = UUID.randomUUID();
         seatNumber = "A-12";
 
-        ticketRequestDTO = new TicketRequestDTO(userId, eventId, seatNumber);
+        ticketRequestDTO = new TicketRequestDTO(userId, scheduleId, seatNumber);
 
-        user = new User(
-                "John",
-                "Doe",
-                "john@gmail.com",
-                "password123!",
-                Role.ROLE_USER
-        );
+        user = new User("John", "Doe", "john@gmail.com", "password123!", Role.ROLE_USER);
+
         ReflectionTestUtils.setField(user, "id", userId);
 
-        Building building = new Building(
-                "Main Hall",
-                "Sofia",
-                "Center 1"
-        );
+        Building building = new Building("Main Hall", "Sofia", "Center 1");
 
-        Venue venue = new Venue(
-                "Stage A",
-                100,
-                building
-        );
+        Venue venue = new Venue("Stage A", 100, building);
 
-        event = new Event(
-                venue,
-                "Rock Concert",
-                BigDecimal.valueOf(50.0),
-                LocalDateTime.now().plusDays(5)
-        );
+        ReflectionTestUtils.setField(venue, "id", venueId);
+
+        event = new Event("Rock Concert", EventCategory.CONCERT, "Rock Concert description", null);
 
         ReflectionTestUtils.setField(event, "id", eventId);
+
+        schedule = new EventSchedule(event, venue, LocalDateTime.now().plusDays(5), new BigDecimal("50.00"));
+
+        ReflectionTestUtils.setField(schedule, "id", scheduleId);
     }
 
     @Test
@@ -113,15 +110,19 @@ class TicketServiceTest {
     void buyTicket_ShouldSucceed() {
 
         //Arrange for current Test
+        Ticket savedTicket = new Ticket(user, schedule, seatNumber, new BigDecimal("75.00"));
 
-        Ticket savedTicket = new Ticket(user, event, seatNumber);
         ReflectionTestUtils.setField(savedTicket, "id", ticketId);
 
         when(userService.getUserEntityById(userId)).thenReturn(user);
-        when(eventService.getEventEntityById(eventId)).thenReturn(event);
-        when(ticketRepository.existsByEventIdAndSeatNumberAndDeletedFalse(eventId, seatNumber)).thenReturn(false);
-        when(ticketRepository.save(any(Ticket.class))).thenReturn(savedTicket);
 
+        when(eventScheduleService.getScheduleEntityById(scheduleId)).thenReturn(schedule);
+
+        when(ticketRepository.countByScheduleIdAndDeletedFalse(scheduleId)).thenReturn(0L);
+
+        when(ticketRepository.findByScheduleIdAndSeatNumber(scheduleId, seatNumber)).thenReturn(Optional.empty());
+
+        when(ticketRepository.save(any(Ticket.class))).thenReturn(savedTicket);
 
         //Act
         TicketResponseDTO actualResponse = ticketService.buyTicket(ticketRequestDTO);
@@ -131,12 +132,12 @@ class TicketServiceTest {
         assertEquals(ticketId, actualResponse.id());
         assertEquals(userId, actualResponse.userId());
         assertEquals(eventId, actualResponse.eventId());
+        assertEquals(scheduleId, actualResponse.scheduleId());
         assertEquals("John Doe", actualResponse.userName());
         assertEquals("Rock Concert", actualResponse.eventTitle());
         assertEquals("A-12", actualResponse.seatNumber());
-        assertEquals(BigDecimal.valueOf(50.0), actualResponse.pricePaid());
+        assertEquals(new BigDecimal("75.00"), actualResponse.pricePaid());
 
-        assertEquals(1, event.getSoldTicketsCount());
         verify(ticketRepository, times(1)).save(any(Ticket.class));
     }
 
@@ -144,44 +145,72 @@ class TicketServiceTest {
     @DisplayName("Throw a BusinessLogicException when seat is already booked")
     void buyTicket_ShouldThrowException_WhenSeatAlreadyBooked() {
 
-        when(userService.getUserEntityById(userId)).thenReturn(user);
-        when(eventService.getEventEntityById(eventId)).thenReturn(event);
-        when(ticketRepository.existsByEventIdAndSeatNumberAndDeletedFalse(eventId, seatNumber)).thenReturn(true);
+        Ticket existingTicket = new Ticket(user, schedule, seatNumber, new BigDecimal("75.00"));
 
+        when(userService.getUserEntityById(userId)).thenReturn(user);
+
+        when(eventScheduleService.getScheduleEntityById(scheduleId)).thenReturn(schedule);
+
+        when(ticketRepository.countByScheduleIdAndDeletedFalse(scheduleId)).thenReturn(1L);
+
+        when(ticketRepository.findByScheduleIdAndSeatNumber(scheduleId, seatNumber)).thenReturn(Optional.of(existingTicket));
 
         //Act & Assert
-        BusinessLogicException exception = assertThrows(
-                BusinessLogicException.class,
-                () -> ticketService.buyTicket(ticketRequestDTO)
-        );
+        BusinessLogicException exception = assertThrows(BusinessLogicException.class, () -> ticketService.buyTicket(ticketRequestDTO));
 
-        assertEquals("Seat is already booked!", exception.getMessage());
-        assertEquals(0, event.getSoldTicketsCount());
+        assertEquals("SeatA-12 is already booked!", exception.getMessage());
+
         verify(ticketRepository, never()).save(any(Ticket.class));
     }
 
-
     @Test
-    @DisplayName("Should soft delete Tickets on Soft Deleting Event")
-    void handleEventDeleted_ShouldSoftDeleteTickets_WhenSoftDeletingEvent() {
+    @DisplayName("Should soft delete Tickets on Soft Deleting Schedule")
+    void handleScheduleDeleted_ShouldSoftDeleteTickets_WhenSoftDeletingSchedule() {
 
         //Arrange for current Test
+        Ticket ticket1 = new Ticket(user, schedule, "B-01");
 
-        Ticket ticket1 = new Ticket(user, event, "B-01");
-        Ticket ticket2 = new Ticket(user, event, "B-02");
+        Ticket ticket2 = new Ticket(user, schedule, "B-02");
+
         List<Ticket> activeTickets = List.of(ticket1, ticket2);
 
-        when(ticketRepository.findByEventIdAndDeletedFalse(eventId)).thenReturn(activeTickets);
+        when(ticketRepository.findByScheduleIdAndDeletedFalse(scheduleId)).thenReturn(activeTickets);
 
         //Creating the Event triggering Tickets soft deletion
-        EventDeletedEvent deletedEvent = new EventDeletedEvent(eventId);
+        EventScheduleDeletedEvent deletedEvent = new EventScheduleDeletedEvent(scheduleId);
 
         //Act
-        ticketService.handleEventDeleted(deletedEvent);
+        ticketService.handleScheduleDeleted(deletedEvent);
 
         //Assert
         assertTrue(ticket1.isDeleted());
         assertTrue(ticket2.isDeleted());
+    }
+
+    @Test
+    @DisplayName("Throw BusinessLogicException when Soft Deleting Event with active Tickets")
+    void validateEventDeletion_ShouldThrowException_WhenEventHasActiveTickets() {
+
+        when(ticketRepository.existsByScheduleEventIdAndDeletedFalse(eventId)).thenReturn(true);
+
+        EventDeletedEvent deletedEvent = new EventDeletedEvent(eventId);
+
+        BusinessLogicException exception = assertThrows(BusinessLogicException.class, () -> ticketService.validateEventDeletion(deletedEvent));
+
+        assertEquals("Cannot delete event because it still has active tickets. Cancel the affected schedules first.", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Allow Soft Deleting Event when Event has no active Tickets")
+    void validateEventDeletion_ShouldSucceed_WhenEventHasNoActiveTickets() {
+
+        when(ticketRepository.existsByScheduleEventIdAndDeletedFalse(eventId)).thenReturn(false);
+
+        EventDeletedEvent deletedEvent = new EventDeletedEvent(eventId);
+
+        ticketService.validateEventDeletion(deletedEvent);
+
+        assertFalse(ticketService.hasActiveTicketsForEvent(eventId));
     }
 
     @ParameterizedTest(name = "Run {index} -> Buy ticket for seat: {0}")
@@ -189,13 +218,20 @@ class TicketServiceTest {
     @DisplayName("Successfully purchase ticket for various seat formats")
     void buyTicket_ShouldSucceed_ForDifferentSeatNumbers(String candidateSeat) {
         // Arrange
-        TicketRequestDTO request = new TicketRequestDTO(userId, eventId, candidateSeat);
-        Ticket candidateTicket = new Ticket(user, event, candidateSeat);
+        TicketRequestDTO request = new TicketRequestDTO(userId, scheduleId, candidateSeat);
+
+        Ticket candidateTicket = new Ticket(user, schedule, candidateSeat, new BigDecimal("50.00"));
+
         ReflectionTestUtils.setField(candidateTicket, "id", UUID.randomUUID());
 
         when(userService.getUserEntityById(userId)).thenReturn(user);
-        when(eventService.getEventEntityById(eventId)).thenReturn(event);
-        when(ticketRepository.existsByEventIdAndSeatNumberAndDeletedFalse(eventId, candidateSeat)).thenReturn(false);
+
+        when(eventScheduleService.getScheduleEntityById(scheduleId)).thenReturn(schedule);
+
+        when(ticketRepository.countByScheduleIdAndDeletedFalse(scheduleId)).thenReturn(0L);
+
+        when(ticketRepository.findByScheduleIdAndSeatNumber(scheduleId, candidateSeat)).thenReturn(Optional.empty());
+
         when(ticketRepository.save(any(Ticket.class))).thenReturn(candidateTicket);
 
         // Act
@@ -204,63 +240,43 @@ class TicketServiceTest {
         // Assert
         assertNotNull(response);
         assertEquals(candidateSeat, response.seatNumber());
+
         verify(ticketRepository, times(1)).save(any(Ticket.class));
     }
 
     @Test
-    @DisplayName("Throw BusinessLogicException when trying to buy a Ticket for past Event")
-    void buyTicket_ShouldThrowException_WhenPastEvent() {
-        event.setDateAndTime(LocalDateTime.now().minusDays(5));
+    @DisplayName("Throw BusinessLogicException when trying to buy a Ticket for past Schedule")
+    void buyTicket_ShouldThrowException_WhenPastSchedule() {
+
+        schedule.setDateAndTime(LocalDateTime.now().minusDays(5));
 
         when(userService.getUserEntityById(userId)).thenReturn(user);
-        when(eventService.getEventEntityById(eventId)).thenReturn(event);
 
+        when(eventScheduleService.getScheduleEntityById(scheduleId)).thenReturn(schedule);
 
+        BusinessLogicException exception = assertThrows(BusinessLogicException.class, () -> ticketService.buyTicket(ticketRequestDTO));
 
-        BusinessLogicException exception = assertThrows(
-                BusinessLogicException.class,
-                () -> ticketService.buyTicket(ticketRequestDTO)
-        );
+        assertEquals("Cannot buy a ticket for a past show!", exception.getMessage());
 
-        assertEquals("Cannot buy a ticket for a past event!", exception.getMessage());
-        assertEquals(0, event.getSoldTicketsCount());
         verify(ticketRepository, never()).save(any(Ticket.class));
-        verify(ticketRepository, never()).existsByEventIdAndSeatNumberAndDeletedFalse(any(), any());
+
+        verify(ticketRepository, never()).findByScheduleIdAndSeatNumber(any(), any());
     }
 
     @Test
-    @DisplayName("Cancel Ticket decrements Tickets Sold count in Event")
-    void cancelTicket_ShouldDecrementSoldTickets() {
-        Ticket ticket = new Ticket(user, event, seatNumber);
+    @DisplayName("Cancel Ticket soft deletes Ticket")
+    void cancelTicket_ShouldSoftDeleteTicket() {
+
+        Ticket ticket = new Ticket(user, schedule, seatNumber);
+
         ReflectionTestUtils.setField(ticket, "id", ticketId);
-        event.incrementSoldTickets();
 
         when(ticketRepository.findByIdAndDeletedFalse(ticketId)).thenReturn(Optional.of(ticket));
 
         ticketService.cancelTicket(ticketId);
 
-        assertEquals(0, event.getSoldTicketsCount());
         assertTrue(ticket.isDeleted());
+
         verify(ticketRepository, never()).delete(any());
-    }
-
-    @Test
-    @DisplayName("Throw BusinessLogicException when restoring a Ticket whose seat is tacken")
-    void restoreTicket_ShouldThrowException_WhenSeatIsRebooked() {
-        Ticket ticket = new Ticket(user, event, seatNumber);
-        ReflectionTestUtils.setField(ticket, "id", ticketId);
-        ticket.setDeleted(true);
-
-        when(ticketRepository.findById(ticketId)).thenReturn(Optional.of(ticket));
-        when(ticketRepository.existsByEventIdAndSeatNumberAndDeletedFalse(eventId, seatNumber)).thenReturn(true);
-
-        BusinessLogicException exception = assertThrows(
-                BusinessLogicException.class,
-                () -> ticketService.restoreTicket(ticketId)
-        );
-
-        assertEquals("Seat has since been rebooked; cannot restore this ticket!", exception.getMessage());
-        assertEquals(0, event.getSoldTicketsCount());
-        assertTrue(ticket.isDeleted());
     }
 }

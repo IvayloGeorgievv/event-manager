@@ -1,6 +1,5 @@
 package org.example.eventmanagementapi.ticket;
 
-import org.example.eventmanagementapi.event.EventDeletedEvent;
 import org.example.eventmanagementapi.ticket.dto.BatchTicketPurchaseRequestDTO;
 import org.example.eventmanagementapi.ticket.dto.UserTicketResponseDTO;
 import org.example.eventmanagementapi.ticket.dto.TicketRequestDTO;
@@ -17,7 +16,15 @@ public interface TicketService {
 
     List<TicketResponseDTO> purchaseTicketsBatch(BatchTicketPurchaseRequestDTO request, String userEmail);
 
-    List<String> getBookedSeatsForEvent(UUID eventId);
+    List<String> getBookedSeatsForSchedule(UUID scheduleId);
+
+    long countActiveTicketsForSchedule(UUID scheduleId);
+
+    boolean hasActiveTicketsForSchedule(UUID scheduleId);
+
+    boolean hasActiveTicketsForEvent(UUID eventId);
+
+    boolean hasAnyTicketsForSchedule(UUID scheduleId);
 
     TicketResponseDTO getTicketById(UUID ticketId);
 
@@ -29,7 +36,4 @@ public interface TicketService {
 
     void hardDeleteTicket(UUID ticketId);
 
-    TicketResponseDTO restoreTicket(UUID ticketId);
-
-    void handleEventDeleted(EventDeletedEvent event);
 }

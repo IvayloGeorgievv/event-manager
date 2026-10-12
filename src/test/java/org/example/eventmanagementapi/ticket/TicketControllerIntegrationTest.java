@@ -14,6 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // Autoconfigures MockMvc to simulate HTTP requests without starting a web server
 @AutoConfigureMockMvc(addFilters = false)
 class TicketControllerIntegrationTest {
+
     // Autowired is needed to inject the Spring Beans directly from application context into the test
     // Executes and tests mock HTTP requests against controllers without starting a real network server.
     @Autowired
@@ -45,31 +47,21 @@ class TicketControllerIntegrationTest {
         //Arrange
         final UUID userId = UUID.randomUUID();
         final UUID eventId = UUID.randomUUID();
+        final UUID scheduleId = UUID.randomUUID();
+        final UUID venueId = UUID.randomUUID();
         final UUID ticketId = UUID.randomUUID();
         final String seatNumber = "A-10";
 
-        final TicketRequestDTO requestDTO = new TicketRequestDTO(userId, eventId, seatNumber);
-        final TicketResponseDTO responseDTO = new TicketResponseDTO(
-                ticketId,
-                userId,
-                "John Doe",
-                eventId,
-                "Rock Fest",
-                seatNumber,
-                BigDecimal.valueOf(60.0)
-        );
+        final LocalDateTime dateAndTime = LocalDateTime.now().plusDays(10);
+
+        final TicketRequestDTO requestDTO = new TicketRequestDTO(userId, scheduleId, seatNumber);
+
+        final TicketResponseDTO responseDTO = new TicketResponseDTO(ticketId, userId, "John Doe", eventId, "Rock Fest", scheduleId, venueId, "Main Hall", "Sofia", dateAndTime, seatNumber, new BigDecimal("60.00"));
 
         when(ticketService.buyTicket(any(TicketRequestDTO.class))).thenReturn(responseDTO);
 
         //Act & Assert (HTTP call)
-        mockMvc.perform(post("/api/tickets")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(requestDTO)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(ticketId.toString()))
-                .andExpect(jsonPath("$.seatNumber").value(seatNumber))
-                .andExpect(jsonPath("$.userName").value("John Doe"))
-                .andExpect(jsonPath("$.pricePaid").value(60.0));
+        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(requestDTO))).andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(ticketId.toString())).andExpect(jsonPath("$.scheduleId").value(scheduleId.toString())).andExpect(jsonPath("$.seatNumber").value(seatNumber)).andExpect(jsonPath("$.userName").value("John Doe")).andExpect(jsonPath("$.pricePaid").value(60.0));
     }
 
     @Test
@@ -77,22 +69,14 @@ class TicketControllerIntegrationTest {
     void buyTicket_ShouldReturnConflict_WhenCapacityExhausted() throws Exception {
         // Arrange
         final UUID userId = UUID.randomUUID();
-        final UUID eventId = UUID.randomUUID();
+        final UUID scheduleId = UUID.randomUUID();
         final String seatNumber = "A-15";
 
-        final TicketRequestDTO ticketRequestDTO = new TicketRequestDTO(userId, eventId, seatNumber);
+        final TicketRequestDTO ticketRequestDTO = new TicketRequestDTO(userId, scheduleId, seatNumber);
 
-        when(ticketService.buyTicket(any(TicketRequestDTO.class)))
-                .thenThrow(new BusinessLogicException("No more capacity available for this venue!"));
+        when(ticketService.buyTicket(any(TicketRequestDTO.class))).thenThrow(new BusinessLogicException("No more capacity available for this show!"));
 
         // Act & Assert
-        mockMvc.perform(post("/api/tickets")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(ticketRequestDTO)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.error").value("Conflict"))
-                .andExpect(jsonPath("$.message").value("No more capacity available for this venue!"))
-                .andExpect(jsonPath("$.path").value("/api/tickets"));
+        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(ticketRequestDTO))).andExpect(status().isConflict()).andExpect(jsonPath("$.status").value(409)).andExpect(jsonPath("$.error").value("Conflict")).andExpect(jsonPath("$.message").value("No more capacity available for this show!")).andExpect(jsonPath("$.path").value("/api/tickets"));
     }
 }
