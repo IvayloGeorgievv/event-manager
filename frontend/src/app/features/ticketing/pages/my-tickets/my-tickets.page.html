@@ -1,0 +1,52 @@
+<main class="tickets-container">
+  <header class="page-header">
+    <h1 class="page-title">My Tickets</h1>
+    <p class="page-subtitle">Present the QR code at the entrance for scanning.</p>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading tickets...</div>
+  } @else if (tickets().length === 0) {
+    <div class="empty-state">
+      <i class="fa-solid fa-ticket-simple"></i>
+      <p>You haven't purchased any tickets yet.</p>
+    </div>
+  } @else {
+    <div class="tickets-grid">
+      @for (ticket of tickets(); track ticket.ticketId) {
+        <article class="digital-ticket">
+          <!-- VISUALS LEFT SIDE -->
+          <div class="ticket-visuals">
+            <img [src]="getQrCodeUrl(ticket.ticketId)" alt="QR Code" class="qr-code" />
+            <span class="ticket-id-hint">{{ ticket.ticketId.substring(0, 8) | uppercase }}</span>
+          </div>
+
+          <!-- DETAILS RIGHT SIDE -->
+          <div class="ticket-details">
+            <h2 class="event-title">{{ ticket.eventTitle }}</h2>
+            <div class="info-group">
+              <i class="fa-regular fa-calendar"></i>
+              <span>{{ ticket.dateAndTime | date:'EEE, d MMM yyyy, HH:mm' }}</span>
+            </div>
+            <div class="info-group">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>{{ ticket.venueName }}, {{ ticket.cityName }}</span>
+            </div>
+
+            <!-- SEAT & PRICE STRIP -->
+            <div class="seat-info-strip">
+              <div class="seat-badge">
+                <span class="label">SEAT</span>
+                <span class="value">{{ ticket.seatNumber }}</span>
+              </div>
+              <div class="price-badge">
+                <span class="label">PRICE</span>
+                <span class="value">{{ ticket.pricePaid | currency:'EUR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

@@ -1,0 +1,167 @@
+@if (event(); as currentEvent) {
+  <main class="seat-selection-container">
+
+    <header class="page-header">
+      <nav class="breadcrumb">
+        <a routerLink="/">Home</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <a [routerLink]="['/event', currentEvent.id]">{{ currentEvent.title }}</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>Select Seats</span>
+      </nav>
+
+      <div class="header-details">
+        <h1 class="event-title">{{ currentEvent.title }}</h1>
+        @if (schedule(); as currentSchedule) {
+          <div class="show-meta-pill">
+            <span class="venue-info"><i class="fa-solid fa-location-dot"></i> {{ currentSchedule.venueName }}, {{ currentSchedule.city }}</span>
+            <span class="date-info"><i class="fa-regular fa-calendar"></i> {{ currentSchedule.dateAndTime | date:'EEE, d MMM yyyy, HH:mm' }}</span>
+          </div>
+        }
+      </div>
+    </header>
+
+    <div class="layout-grid">
+      <!-- SEAT MAP CARD -->
+      <section class="hall-card">
+
+        <!-- STAGE INDICATOR -->
+        <div class="stage-container">
+          <div class="stage-arc">
+            <span>STAGE / SCREEN</span>
+          </div>
+        </div>
+
+        <!-- STATUS LEGEND -->
+        <div class="legend-bar">
+          <div class="legend-item">
+            <span class="seat-dot sample available"></span>
+            <span>Available</span>
+          </div>
+          <div class="legend-item">
+            <span class="seat-dot sample selected"></span>
+            <span>Selected</span>
+          </div>
+          <div class="legend-item">
+            <span class="seat-dot sample reserved"></span>
+            <span>Reserved</span>
+          </div>
+        </div>
+
+        <!-- SECTORS -->
+        <div class="sector-tiers">
+          @for (sec of sectors; track sec.id) {
+            <div class="tier-badge">
+              <span class="tier-color" [style.background-color]="sec.color"></span>
+              <span class="tier-name">{{ sec.name }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="seat-scroll-hint">
+          <i class="fa-solid fa-arrows-left-right"></i>
+          Swipe to view all seats
+        </div>
+
+        <!-- INTERACTIVE GRID -->
+        <div class="seating-plan-wrapper">
+          <div class="seating-grid">
+            @for (rowItem of rowsList(); track rowItem.row) {
+              <div class="hall-row">
+                <span class="row-label">{{ rowItem.row }}</span>
+
+                <div class="seats-group" [attr.data-sector]="rowItem.sector">
+                  @for (seat of rowItem.seats; track seat.id) {
+                    @if (seat.number === (rowItem.seats.length / 2) + 1) {
+                      <div class="aisle-spacer"></div>
+                    }
+
+                    <button
+                      type="button"
+                      class="seat-btn"
+                      [class.available]="seat.status === 'available'"
+                      [class.selected]="seat.status === 'selected'"
+                      [class.reserved]="seat.status === 'reserved'"
+                      [attr.data-sector]="seat.sector"
+                      [disabled]="seat.status === 'reserved'"
+                      (click)="toggleSeat(seat)"
+                      [title]="seat.id + ' (' + seat.sector + ') - €' + seat.price"
+                    >
+                      <span class="seat-num">{{ seat.number }}</span>
+                    </button>
+                  }
+                </div>
+
+                <span class="row-label">{{ rowItem.row }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDER SUMMARY CARD -->
+      <aside class="order-summary-sidebar">
+        <div class="summary-card">
+          <h2 class="summary-title">Reservation Summary</h2>
+
+          <div class="selected-seats-container">
+            <div class="section-label">
+              <span>Selected Seats</span>
+              <span class="count-badge">{{ selectedSeats().length }}</span>
+            </div>
+
+            @if (selectedSeats().length > 0) {
+              <ul class="seats-list">
+                @for (seat of selectedSeats(); track seat.id) {
+                  <li class="seat-list-item">
+                    <div class="seat-badge-info">
+                      <span class="seat-code">Row {{ seat.row }}, Seat {{ seat.number }}</span>
+                      <span class="seat-sector-tag">{{ seat.sector | uppercase }}</span>
+                    </div>
+                    <div class="seat-price-action">
+                      <span class="seat-price">{{ seat.price | currency:'EUR':'symbol':'1.2-2' }}</span>
+                      <button type="button" class="remove-seat-btn" (click)="toggleSeat(seat)" title="Remove seat">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="empty-seats-state">
+                <i class="fa-solid fa-couch"></i>
+                <p>Please select your seats on the hall map.</p>
+              </div>
+            }
+          </div>
+
+          <div class="price-breakdown">
+            <div class="breakdown-row">
+              <span class="label">Tickets Subtotal</span>
+              <span class="value">{{ subtotal() | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="label">Service Fee</span>
+              <span class="value">{{ bookingFee() | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="breakdown-row grand-total">
+              <span class="label">Total Amount</span>
+              <span class="value">{{ grandTotal() | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn-checkout"
+            [disabled]="selectedSeats().length === 0"
+            (click)="proceedToCheckout()"
+          >
+            <span>Proceed to Payment</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+}

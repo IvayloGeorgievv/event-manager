@@ -1,0 +1,160 @@
+@if (event(); as currentEvent) {
+  <main class="details-page">
+    <!-- 1. HERO BANNER -->
+    <section class="event-hero">
+      <div
+        class="hero-backdrop"
+        [style.background-image]="'linear-gradient(to bottom, rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.95)), url(' + currentEvent.imageUrl + ')'"
+      >
+        <div class="hero-content">
+          <nav class="breadcrumb">
+            <a routerLink="/">Home</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <a [routerLink]="['/event', currentEvent.category?.toLowerCase()]">{{ currentEvent.category }}</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span>{{ currentEvent.title }}</span>
+          </nav>
+
+          <span class="category-pill">{{ currentEvent.category }}</span>
+          <h1 class="hero-title">{{ currentEvent.title }}</h1>
+
+          @if (primarySchedule(); as firstSchedule) {
+            <div class="hero-meta">
+              <div class="meta-item">
+                <i class="fa-regular fa-calendar"></i>
+                <span>{{ firstSchedule.dateAndTime | date:'EEE, d MMM yyyy, HH:mm' }}</span>
+              </div>
+              <div class="meta-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>{{ firstSchedule.venueName }}, {{ firstSchedule.city }}</span>
+              </div>
+              <div class="meta-item price-item">
+                <span>Tickets from <strong>{{ firstSchedule.startingPrice | currency:'EUR':'symbol':'1.2-2' }}</strong></span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="content-container">
+
+      <!-- 2. CITY PILLS SELECTION -->
+      @if (cities().length > 1) {
+        <section class="city-selector-section">
+          <h2 class="section-title">Select City</h2>
+          <div class="pills-container">
+            @for (city of cities(); track city) {
+              <button
+                type="button"
+                class="city-pill"
+                [class.active]="(selectedCity() || cities()[0]) === city"
+                (click)="selectCity(city)"
+              >
+                <i class="fa-solid fa-location-dot"></i>
+                <span>{{ city }}</span>
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      <div class="main-columns">
+        <!-- 3. DATE & TIME SHOW CARDS -->
+        <section class="shows-section">
+          <h2 class="section-title">Available Dates & Times</h2>
+
+          <div class="show-cards-list">
+            @for (schedule of filteredSchedules(); track schedule.id) {
+              <div class="show-card">
+                <!-- Date Box -->
+                <div class="date-badge">
+                  <span class="day">{{ schedule.dateAndTime | date:'d' }}</span>
+                  <span class="month">{{ schedule.dateAndTime | date:'MMM' }}</span>
+                  <span class="weekday">{{ schedule.dateAndTime | date:'EEE' }}</span>
+                </div>
+
+                <!-- Show Details -->
+                <div class="show-info">
+                  <h3 class="venue-name">{{ schedule.venueName }}</h3>
+                  <div class="time-and-city">
+                    <span class="time-pill">
+                      <i class="fa-regular fa-clock"></i>
+                      {{ schedule.dateAndTime | date:'HH:mm' }}
+                    </span>
+                    <span class="venue-address">
+                      <i class="fa-solid fa-location-dot"></i>
+                      {{ schedule.venueAddress }}, {{ schedule.city }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Price and Buy CTA -->
+                <div class="show-action">
+                  <div class="price-box">
+                    <span class="from-text">From</span>
+                    <span class="price-value">{{ schedule.startingPrice | currency:'EUR':'symbol':'1.2-2' }}</span>
+                  </div>
+                  <button type="button" class="btn-buy" (click)="onSelectSeatsClick(schedule)">
+                    <span>Select Seats</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            } @empty {
+
+              <div class="empty-state">
+                <i class="fa-regular fa-calendar-xmark empty-icon"></i>
+                <h2>No upcoming performances</h2>
+                <p>There are currently no scheduled performances for this event.</p>
+              </div>
+
+            }
+          </div>
+        </section>
+
+        <!-- 4. DESCRIPTION & PERFORMERS LIST -->
+        <aside class="details-aside">
+          <div class="aside-card">
+            <h3 class="aside-title">About the Event</h3>
+            <p class="description-text">
+              {{ currentEvent.description ?? 'Prepare for an extraordinary stage experience with unforgettable performances and captivating atmosphere. Secure your seats in advance to ensure the best available view.' }}
+            </p>
+
+            @if (currentEvent.performerNames && currentEvent.performerNames.length > 0) {
+              <div class="performers-block">
+                <h4 class="performers-heading">Cast & Performers</h4>
+                <ul class="performers-list">
+                  @for (performer of currentEvent.performerNames; track performer) {
+                    <li class="performer-chip">
+                      <i class="fa-solid fa-user"></i>
+                      <span>{{ performer }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+            @if (primarySchedule(); as firstSchedule) {
+              <div class="venue-info-block">
+                <h4 class="performers-heading">Next Performance</h4>
+                <p class="venue-desc">{{ firstSchedule.venueName }}</p>
+                <span class="venue-sub">{{ firstSchedule.venueAddress }}, {{ firstSchedule.city }}</span>
+              </div>
+            }
+
+          </div>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+} @else {
+  <!-- NOT FOUND STATE -->
+  <div class="not-found-container">
+    <div class="empty-icon"><i class="fa-solid fa-ticket-simple"></i></div>
+    <h2>Event not found</h2>
+    <p>The event you are looking for does not exist or has been removed.</p>
+    <a routerLink="/" class="btn-back">Back to Home</a>
+  </div>
+}

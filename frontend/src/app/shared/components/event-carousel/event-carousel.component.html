@@ -1,0 +1,43 @@
+<section class="carousel-section">
+  <!-- SECTION HEADER -->
+  <div class="carousel-header">
+    <h2 class="carousel-title">{{ title() }}</h2>
+    <a [routerLink]="['/events', category()]" class="view-all-header-link">
+      <span>View all</span>
+      <i class="fa-solid fa-chevron-right"></i>
+    </a>
+  </div>
+
+  <!-- SWIPER CONTAINER -->
+  <swiper-container
+    class="events-slider"
+    slides-per-view="1.2"
+    space-between="12"
+    [breakpoints]="{
+    '480': { slidesPerView: 1.45, spaceBetween: 14 },
+    '576': { slidesPerView: 2, spaceBetween: 16 },
+    '840': { slidesPerView: 3, spaceBetween: 18 },
+    '1120': { slidesPerView: 4, spaceBetween: 20 },
+    '1380': { slidesPerView: 5, spaceBetween: 20 }
+  }"
+  >
+    @for (item of events(); track item.id) {
+      <swiper-slide>
+        <app-event-card [event]="item" [schedule]="scheduleMap()[item.id]"/>
+      </swiper-slide>
+    }
+
+    <!-- FINAL "VIEW ALL" CARD -->
+    <swiper-slide>
+      <a [routerLink]="['/events', category()]" class="cta-slide-card">
+        <div class="cta-content">
+          <div class="cta-icon-wrapper">
+            <i class="fa-solid fa-arrow-right"></i>
+          </div>
+          <span class="cta-title">Explore all {{ title() }}</span>
+          <p class="cta-subtitle">Check schedules, dates, and seat availability</p>
+        </div>
+      </a>
+    </swiper-slide>
+  </swiper-container>
+</section>

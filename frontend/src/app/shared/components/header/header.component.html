@@ -1,0 +1,138 @@
+<header>
+  <!-- Top row on mobile: Logo and Hamburger toggle -->
+  <div class="logo-container">
+    <div class="brand">
+      <div class="logo-badge">E</div>
+      <span class="brand-name">vents</span>
+    </div>
+
+    <button
+      type="button"
+      class="hamburger-btn icon-btn"
+      (click)="toggleMobileMenu()"
+      aria-label="Toggle Menu"
+    >
+      <i
+        class="fa-solid"
+        [class.fa-bars]="!isMobileMenuOpen()"
+        [class.fa-xmark]="isMobileMenuOpen()"
+      ></i>
+    </button>
+  </div>
+
+  <!-- Desktop navigation / collapsible mobile menu -->
+  <div
+    class="header-content"
+    [class.mobile-open]="isMobileMenuOpen()"
+  >
+    <nav>
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="isMobileMenuOpen.set(false)"
+      >
+        Home
+      </a>
+
+      <a
+        routerLink="/events/theatre"
+        routerLinkActive="active"
+        (click)="isMobileMenuOpen.set(false)"
+      >
+        Theatre
+      </a>
+
+      <a
+        routerLink="/events/concerts"
+        routerLinkActive="active"
+        (click)="isMobileMenuOpen.set(false)"
+      >
+        Concerts
+      </a>
+
+      <a
+        routerLink="/events/musicals"
+        routerLinkActive="active"
+        (click)="isMobileMenuOpen.set(false)"
+      >
+        Musicals
+      </a>
+    </nav>
+
+    <div class="buttons-container">
+      @if (currentUser(); as user) {
+
+        @if (isAdminUser()) {
+          <button
+            type="button"
+            class="btn-admin-switch"
+            [class.active-admin]="isAdminRoute()"
+            (click)="toggleAdminView(); isMobileMenuOpen.set(false)"
+          >
+            @if (isAdminRoute()) {
+              <i class="fa-regular fa-eye"></i>
+              <span>User View</span>
+            } @else {
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Admin Panel</span>
+            }
+          </button>
+        }
+
+        <div class="user-greeting">
+          <span class="user-name">
+            Hi, {{ user.firstName }}
+          </span>
+
+          <a
+            routerLink="/my-tickets"
+            class="icon-btn ticket-link"
+            title="My Tickets"
+            aria-label="My Tickets"
+            (click)="isMobileMenuOpen.set(false)"
+          >
+            <i class="fa-solid fa-ticket-simple"></i>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn"
+            (click)="onLogout(); isMobileMenuOpen.set(false)"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+
+      } @else {
+
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="authService.open('login'); isMobileMenuOpen.set(false)"
+          aria-label="Sign In"
+          title="Sign In"
+        >
+          <i class="fa-regular fa-user"></i>
+        </button>
+
+      }
+
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTheme()"
+        aria-label="Toggle theme"
+        title="Toggle theme"
+      >
+        @if (isDarkMode()) {
+          <i class="fa-solid fa-moon"></i>
+        } @else {
+          <i class="fa-solid fa-sun"></i>
+        }
+      </button>
+    </div>
+  </div>
+</header>

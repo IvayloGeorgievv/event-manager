@@ -1,0 +1,67 @@
+<div class="admin-shell">
+  <!-- LEFT SIDEBAR NAVIGATION -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="admin-badge">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>ADMINISTRATION</span>
+      </div>
+      <h2 class="sidebar-title">Control Panel</h2>
+      <p class="sidebar-subtitle">Manage platform entities & inventory</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/events" routerLinkActive="active" class="sidebar-link">
+        <div class="link-icon"><i class="fa-solid fa-calendar-days"></i></div>
+        <div class="link-text">
+          <span class="link-label">Events</span>
+          <span class="link-desc">Manage shows, dates & pricing</span>
+        </div>
+      </a>
+
+      <a routerLink="/admin/venues" routerLinkActive="active" class="sidebar-link">
+        <div class="link-icon"><i class="fa-solid fa-masks-theater"></i></div>
+        <div class="link-text">
+          <span class="link-label">Venues</span>
+          <span class="link-desc">Halls, stages & capacities</span>
+        </div>
+      </a>
+
+      <a routerLink="/admin/buildings" routerLinkActive="active" class="sidebar-link">
+        <div class="link-icon"><i class="fa-solid fa-building"></i></div>
+        <div class="link-text">
+          <span class="link-label">Buildings</span>
+          <span class="link-desc">Physical locations & addresses</span>
+        </div>
+      </a>
+
+      <a routerLink="/admin/performers" routerLinkActive="active" class="sidebar-link">
+        <div class="link-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+        <div class="link-text">
+          <span class="link-label">Performers</span>
+          <span class="link-desc">Artists, actors & bands</span>
+        </div>
+      </a>
+
+      <a routerLink="/admin/users" routerLinkActive="active" class="sidebar-link">
+        <div class="link-icon"><i class="fa-solid fa-users-gear"></i></div>
+        <div class="link-text">
+          <span class="link-label">Users</span>
+          <span class="link-desc">Roles & account status</span>
+        </div>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/" class="btn-exit-admin">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Return to Storefront</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN WORKSPACE -->
+  <main class="admin-workspace">
+    <router-outlet />
+  </main>
+</div>

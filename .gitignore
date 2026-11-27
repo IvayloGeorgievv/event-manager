@@ -1,11 +1,12 @@
 HELP.md
 target/
-.mvn/wrapper/maven-wrapper.jar
+**/.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
 ### Logs & Temp files ###
 logs/
+/backend/uploads/
 *.log
 *.log.*
 
@@ -41,6 +42,29 @@ out/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
+
+### Frontend build output & dependencies ###
+/frontend/dist/
+/frontend/tmp/
+/frontend/out-tsc/
+/frontend/bazel-out/
+/frontend/node_modules/
+/frontend/.angular/cache/
+/frontend/coverage/
+/frontend/typings/
+/frontend/connect.lock
+/frontend/libpeerconnection.log
+/frontend/**/npm-debug.log
+/frontend/**/yarn-error.log
+/frontend/**/testem.log
+/frontend/**/.sass-cache/
+/frontend/**/__screenshots__/
+
+### Frontend editor files ###
+/frontend/**/.c9/
+/frontend/**/*.launch
+/frontend/**/*.sublime-workspace
+/frontend/**/.history/*
 
 ### VS Code ###
 .vscode/

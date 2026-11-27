@@ -1,0 +1,28 @@
+<app-hero-banner
+  (ctaClicked)="onHeroCtaClick($event)"
+  [slides]="heroSlides()"
+  announcement="FEATURED EVENTS"
+/>
+
+<div class="page-container">
+  <app-event-carousel
+    [events]="theatreEvents()"
+    [scheduleMap]="theatreScheduleMap()"
+    category="theatre"
+    title="Theatre Performances"
+  />
+
+  <app-event-carousel
+    [events]="concertEvents()"
+    [scheduleMap]="concertScheduleMap()"
+    category="concerts"
+    title="Concerts & Live Shows"
+  />
+
+  <app-event-carousel
+    [events]="musicalEvents()"
+    [scheduleMap]="musicalScheduleMap()"
+    category="musicals"
+    title="Musicals & Opera"
+  />
+</div>

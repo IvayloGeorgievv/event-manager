@@ -1,0 +1,190 @@
+<section class="crud-page">
+  <header class="crud-header">
+    <div>
+      <h1 class="crud-title">Event Schedules</h1>
+
+      <p class="crud-subtitle">
+        @if (event(); as currentEvent) {
+          Manage schedules for "{{ currentEvent.title }}".
+        } @else {
+          Manage event schedules.
+        }
+      </p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="backToEvents()">
+      <i class="fa-solid fa-arrow-left"></i>
+      Back to Events
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- CREATE / EDIT FORM -->
+  <div class="form-panel-card">
+    <h2 class="panel-heading">
+      <i class="fa-regular fa-calendar-plus"></i>
+      {{ isEditing() ? 'Edit Schedule' : 'Add Schedule' }}
+    </h2>
+
+    <div class="form-grid cols-3">
+      <div class="form-field">
+        <label>Venue</label>
+
+        <select [(ngModel)]="venueId">
+          @for (venue of venues(); track venue.id) {
+            <option [value]="venue.id">
+              {{ venue.name }} ({{ venue.city }})
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label>Date & Time</label>
+
+        <input
+          type="datetime-local"
+          [(ngModel)]="dateAndTime"
+        />
+      </div>
+
+      <div class="form-field">
+        <label>Starting Price (€)</label>
+
+        <input
+          type="number"
+          min="0.01"
+          step="0.05"
+          [(ngModel)]="startingPrice"
+          placeholder="15.00"
+        />
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="resetForm()">
+        Reset
+      </button>
+
+      <button type="button" class="btn-primary" (click)="onSubmit()">
+        <i class="fa-solid fa-check"></i>
+        {{ isEditing() ? 'Update Schedule' : 'Add Schedule' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- TABLE DISPLAY -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="crud-table">
+        <thead>
+        <tr>
+          <th>Venue</th>
+          <th>Location</th>
+          <th>Date & Time</th>
+          <th>Starting Price</th>
+          <th>Sold</th>
+          <th>Available</th>
+          <th class="text-right">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+          @for (schedule of schedules(); track schedule.id) {
+            <tr>
+              <td>
+                <div class="primary-cell">
+                  <div class="entity-icon-box">
+                    <i class="fa-solid fa-masks-theater"></i>
+                  </div>
+
+                  <div class="cell-stack">
+                    <span class="cell-title">
+                      {{ schedule.venueName }}
+                    </span>
+
+                    <span class="cell-sub">
+                      ID: {{ schedule.id }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <div class="cell-stack">
+                  <span class="cell-title">
+                    {{ schedule.city }}
+                  </span>
+
+                  <span class="cell-sub">
+                    {{ schedule.venueAddress }}
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                {{ schedule.dateAndTime | date:'d MMM yyyy, HH:mm' }}
+              </td>
+
+              <td>
+                <strong>
+                  {{ schedule.startingPrice | currency:'EUR':'symbol':'1.2-2' }}
+                </strong>
+              </td>
+
+              <td>
+                <span class="badge blue">
+                  {{ schedule.soldTickets }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="badge"
+                  [class.green]="schedule.availableSeats > 0"
+                  [class.red]="schedule.availableSeats === 0"
+                >
+                  {{ schedule.availableSeats }}
+                </span>
+              </td>
+
+              <td class="text-right">
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="btn-icon edit"
+                    (click)="editSchedule(schedule)"
+                    title="Edit"
+                  >
+                    <i class="fa-regular fa-pen-to-square"></i>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-icon delete"
+                    (click)="deleteSchedule(schedule.id)"
+                    title="Cancel Schedule"
+                  >
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-state-cell">
+                No schedules have been created for this event yet.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

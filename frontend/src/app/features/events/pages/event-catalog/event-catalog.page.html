@@ -1,0 +1,101 @@
+<main class="catalog-page">
+  <!-- CATEGORY HEADER -->
+  <header class="catalog-header">
+    <nav class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <i class="fa-solid fa-chevron-right"></i>
+      <span>{{ categoryMeta().title }}</span>
+    </nav>
+    <h1 class="catalog-title">{{ categoryMeta().title }}</h1>
+    <p class="catalog-description">{{ categoryMeta().description }}</p>
+  </header>
+
+  <!-- FILTER & SORT TOOLBAR -->
+  <section class="toolbar-section">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input
+        type="text"
+        placeholder="Search events, artists, venues..."
+        [ngModel]="rawSearchInput()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+      @if (rawSearchInput()) {
+        <button type="button" class="clear-btn" (click)="onSearchChange('')" aria-label="Clear Search">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      }
+    </div>
+
+    <div class="controls-row">
+      <!-- City Select -->
+      <div class="select-wrapper">
+        <i class="fa-solid fa-location-dot select-icon"></i>
+        <select [ngModel]="selectedCity()" (ngModelChange)="selectedCity.set($event)">
+          <option value="all">All Cities</option>
+          @for (city of availableCities(); track city) {
+            <option [value]="city">{{ city }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Sort By Select -->
+      <div class="select-wrapper">
+        <i class="fa-solid fa-arrow-down-short-wide select-icon"></i>
+        <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+          <option value="date-asc">Date: Soonest first</option>
+          <option value="date-desc">Date: Latest first</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn-reset" (click)="resetFilters()">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Reset</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- RESULTS COUNT -->
+  @if (!isLoading()) {
+    <div class="results-meta">
+      <span>Showing <strong>{{ filteredEvents().length }}</strong> events</span>
+    </div>
+  }
+
+  <!-- LOADING SKELETON GRID -->
+  @if (isLoading()) {
+    <div class="events-grid">
+      @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
+        <div class="skeleton-card">
+          <div class="skeleton-poster shimmer"></div>
+          <div class="skeleton-line shimmer short"></div>
+          <div class="skeleton-line shimmer medium"></div>
+          <div class="skeleton-line shimmer"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- REAL EVENTS GRID -->
+    @if (filteredEvents().length > 0) {
+      <div class="events-grid">
+        @for (item of filteredEvents(); track item.id) {
+          <app-event-card [event]="item" [schedule]="scheduleMap()[item.id]"/>
+        }
+      </div>
+    } @else {
+      <!-- EMPTY STATE -->
+      <div class="empty-state">
+        <div class="empty-icon-wrap">
+          <i class="fa-solid fa-ticket"></i>
+        </div>
+        <h2>No events found</h2>
+        <p>There are currently no scheduled events in this category.</p>
+        <a routerLink="/" class="btn-return">Explore other events</a>
+      </div>
+    }
+  }
+</main>

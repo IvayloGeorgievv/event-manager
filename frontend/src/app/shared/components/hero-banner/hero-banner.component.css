@@ -1,0 +1,121 @@
+.hero-section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 3.5rem;
+}
+
+.hero-slider {
+  width: 100%;
+  display: block;
+  /* Swiper Element custom properties */
+  --swiper-navigation-color: #ffffff;
+  --swiper-navigation-size: 2rem;
+  --swiper-pagination-color: #ff4757;
+  --swiper-pagination-bullet-inactive-color: #ffffff;
+  --swiper-pagination-bullet-inactive-opacity: 0.5;
+  --swiper-pagination-bullet-size: 0.6rem;
+  --swiper-pagination-bottom: 1.5rem;
+}
+
+.slide-backdrop {
+  width: 100%;
+  min-height: 34rem;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5rem 3rem 6rem;
+  box-sizing: border-box;
+}
+
+.slide-inner {
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  color: #ffffff;
+}
+
+.hero-announcement {
+  display: inline-block;
+  background-color: #ff4757;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999rem;
+  text-transform: uppercase;
+}
+
+.event-meta {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffbe76;
+  margin-bottom: 0.5rem;
+}
+
+.hero-headlines h1 {
+  font-size: 2.75rem;
+  line-height: 1.2;
+  font-weight: 800;
+  margin: 0.25rem 0 0.75rem;
+  text-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.6);
+}
+
+.hero-headlines p {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: #e0e0e0;
+  margin: 0 auto;
+}
+
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 0.85rem 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border: 0.0625rem solid transparent;
+}
+
+.btn-primary {
+  background-color: #ff4757;
+  color: #ffffff;
+  box-shadow: 0 0.25rem 0.875rem rgba(255, 71, 87, 0.4);
+}
+
+.btn-primary:hover {
+  background-color: #e84118;
+  transform: translateY(-0.1rem);
+}
+
+.btn-secondary {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+.btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: #ffffff;
+  transform: translateY(-0.1rem);
+}

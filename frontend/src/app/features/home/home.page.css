@@ -1,0 +1,7 @@
+.page-container {
+  width: 100%;
+  max-width: 110rem; /* Allows 5 cards to breathe and fill wide monitors */
+  margin: 3rem auto 4rem;
+  padding: 0 1.25rem; /* Reduced edge margin */
+  box-sizing: border-box;
+}

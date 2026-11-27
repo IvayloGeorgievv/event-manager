@@ -1,0 +1,39 @@
+<section class="hero-section">
+  <!-- Only render the swiper if we actually have slides -->
+  @if (slides().length > 0) {
+    <swiper-container
+      #swiperContainer
+      init="false"
+      class="hero-slider"
+    >
+      @for (slide of slides(); track slide.id) {
+        <swiper-slide>
+          <div
+            class="slide-backdrop"
+            [style.background-image]="'linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.8)), url(' + slide.backgroundImage + ')'"
+          >
+            <div class="slide-inner">
+              <span class="hero-announcement">{{ slide.category }}</span>
+
+              <div class="hero-headlines">
+                <span class="event-meta">{{ slide.dateLocation }}</span>
+                <h1>{{ slide.headline }}</h1>
+                <p>{{ slide.subHeadline }}</p>
+              </div>
+
+              <div class="hero-buttons">
+                <!-- Emit the ID for routing -->
+                <button type="button" class="btn-primary" (click)="onPrimaryClick(slide.id)">
+                  {{ slide.ctaText }}
+                </button>
+                <button type="button" class="btn-secondary">
+                  View Event Info
+                </button>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+      }
+    </swiper-container>
+  }
+</section>

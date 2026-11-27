@@ -1,0 +1,116 @@
+:host {
+  display: block;
+  width: 100%;
+  margin-bottom: 3.5rem;
+}
+
+.carousel-section {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.carousel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 0 0.25rem;
+}
+
+.carousel-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-heading, #1e272e);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.view-all-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary-color, #ff4757);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.view-all-header-link:hover {
+  transform: translateX(0.15rem);
+}
+
+.events-slider {
+  width: 100%;
+  padding-bottom: 1rem;
+}
+
+swiper-slide {
+  height: auto;
+  display: flex;
+  align-items: flex-start;
+}
+
+/* Sized down CTA card */
+.cta-slide-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  text-decoration: none;
+  border-radius: 1.25rem;
+  background-color: var(--surface-alt, #f8f9fa);
+  border: 0.125rem dashed var(--border-color, #dcdde1);
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+.cta-slide-card:hover {
+  border-color: var(--primary-color, #ff4757);
+  background-color: var(--surface-color, #ffffff);
+  transform: translateY(-0.25rem);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.08);
+}
+
+.cta-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cta-icon-wrapper {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background-color: var(--primary-color, #ff4757);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: transform 0.2s ease;
+}
+
+.cta-slide-card:hover .cta-icon-wrapper {
+  transform: scale(1.1);
+}
+
+.cta-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-heading, #1e272e);
+}
+
+.cta-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted, #747d8c);
+  margin: 0;
+  line-height: 1.4;
+}

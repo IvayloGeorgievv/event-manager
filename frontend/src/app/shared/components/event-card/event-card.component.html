@@ -1,0 +1,84 @@
+<article class="event-card">
+
+  <!-- EVENT POSTER IMAGE -->
+  <a
+    [routerLink]="['/event', event().id]"
+    class="poster-link"
+  >
+    <div class="poster-wrapper">
+
+      @if (event().imageUrl) {
+        <img
+          [alt]="event().title"
+          [src]="event().imageUrl"
+          class="poster-img"
+        />
+      } @else {
+        <div class="poster-fallback">
+          <i class="fa-solid fa-ticket"></i>
+        </div>
+      }
+
+    </div>
+  </a>
+
+  <!-- DETAILS SECTION -->
+  <div class="event-details">
+
+    <span class="event-category">
+      {{ event().category }}
+    </span>
+
+    <h2 class="event-title">
+      <a
+        [routerLink]="['/event', event().id]"
+        class="event-title-link"
+      >
+        {{ event().title }}
+      </a>
+    </h2>
+
+    @if (schedule(); as nextSchedule) {
+
+      <div class="event-price">
+        <span class="price-prefix">From</span>
+
+        <span class="final-price">
+          {{
+            nextSchedule.startingPrice
+              | currency:'EUR':'symbol':'1.2-2'
+          }}
+        </span>
+      </div>
+
+      <div class="event-date">
+        <i class="fa-regular fa-calendar"></i>
+
+        <span>
+          {{
+            nextSchedule.dateAndTime
+              | date:'d MMM, EEE, HH:mm'
+          }}
+        </span>
+      </div>
+
+      <div class="event-venue">
+        <i class="fa-solid fa-location-dot"></i>
+
+        <span>
+          {{ nextSchedule.venueName }},
+          {{ nextSchedule.city }}
+        </span>
+      </div>
+
+    } @else {
+
+      <div class="event-date">
+        <i class="fa-regular fa-calendar-xmark"></i>
+        <span>No upcoming dates</span>
+      </div>
+
+    }
+
+  </div>
+</article>

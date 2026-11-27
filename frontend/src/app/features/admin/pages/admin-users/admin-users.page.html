@@ -1,0 +1,126 @@
+<section class="crud-page">
+  <header class="crud-header">
+    <div>
+      <h1 class="crud-title">Users Management</h1>
+      <p class="crud-subtitle">
+        View registered accounts, assign ROLE_ADMIN permissions, and manage status.
+      </p>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <div class="crud-toolbar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="text"
+        [value]="searchQuery()"
+        (input)="onSearchChange($event)"
+        placeholder="Search users by name or email..."
+      />
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="crud-table">
+        <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>
+                <div class="primary-cell">
+                  <div class="entity-icon-box">
+                    {{ (user.firstName?.[0] || 'U') + (user.lastName?.[0] || '') }}
+                  </div>
+
+                  <div class="cell-stack">
+                    <span class="cell-title">
+                      {{ user.firstName }} {{ user.lastName }}
+                    </span>
+
+                    <span class="cell-sub">
+                      {{ user.address || 'ID: ' + user.id }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                {{ user.email }}
+              </td>
+
+              <td>
+                {{ user.phoneNumber || 'N/A' }}
+              </td>
+
+              <td>
+                <span
+                  class="badge"
+                  [class.red]="user.role === 'ROLE_ADMIN'"
+                  [class.blue]="user.role !== 'ROLE_ADMIN'"
+                >
+                  {{ user.role }}
+                </span>
+              </td>
+
+              <td>
+                <span class="badge green">
+                  Active
+                </span>
+              </td>
+
+              <td class="text-right">
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="btn-icon edit"
+                    (click)="toggleUserRole(user)"
+                    title="Toggle Role"
+                  >
+                    <i class="fa-solid fa-user-shield"></i>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-icon delete"
+                    (click)="deleteUser(user)"
+                    title="Deactivate"
+                  >
+                    <i class="fa-solid fa-ban"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                colspan="6"
+                class="empty-state-cell"
+              >
+                No users found matching your search.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

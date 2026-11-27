@@ -1,0 +1,276 @@
+<main class="checkout-container">
+  @if (!isOrderConfirmed()) {
+    <!-- BREADCRUMB & HEADER -->
+    <header class="page-header">
+      <nav class="breadcrumb">
+        <a routerLink="/">Home</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <a [routerLink]="['/event', event()?.id]">{{ event()?.title }}</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <a [routerLink]="['/event', event()?.id, 'seat-selection']" [queryParams]="{ scheduleId: schedule()?.id }">Select Seats</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>Checkout</span>
+      </nav>
+      <h1 class="page-title">Complete Your Booking</h1>
+    </header>
+
+    <div class="checkout-grid">
+      <!-- LEFT COLUMN: CONTACT & PAYMENT FORMS -->
+      <div class="forms-column">
+        @if (errorMessage() !== '') {
+          <div class="error-banner">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <form (ngSubmit)="onSubmitPayment()" class="checkout-form">
+          <!-- SECTION 1: BILLING & CONTACT DETAILS -->
+          <section class="form-card">
+            <div class="card-section-header">
+              <span class="step-badge">1</span>
+              <div>
+                <h2 class="section-heading">Contact & Billing Information</h2>
+                <p class="section-sub">Your e-tickets will be sent directly to this email address.</p>
+              </div>
+            </div>
+
+            <div class="fields-grid two-cols">
+              <div class="form-group">
+                <label for="firstName">First Name *</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-user"></i>
+                  <input id="firstName" type="text" [(ngModel)]="firstName" name="firstName" placeholder="John" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-user"></i>
+                  <input id="lastName" type="text" [(ngModel)]="lastName" name="lastName" placeholder="Doe" />
+                </div>
+              </div>
+            </div>
+
+            <div class="fields-grid two-cols">
+              <div class="form-group">
+                <label for="email">Email Address *</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-envelope"></i>
+                  <input id="email" type="email" [(ngModel)]="email" name="email" placeholder="john.doe@example.com" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-phone"></i>
+                  <input id="phone" type="tel" [(ngModel)]="phoneNumber" name="phoneNumber" placeholder="+359 888 123 456" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="fields-grid two-cols">
+              <div class="form-group">
+                <label for="address">Street Address</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <input id="address" type="text" [(ngModel)]="address" name="address" placeholder="ul. Rakovski 127" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="postalCode">Postal Code</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-hashtag"></i>
+                  <input id="postalCode" type="text" [(ngModel)]="postalCode" name="postalCode" placeholder="1000" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 2: PAYMENT METHOD -->
+          <section class="form-card">
+            <div class="card-section-header">
+              <span class="step-badge">2</span>
+              <div>
+                <h2 class="section-heading">Payment Details</h2>
+                <p class="section-sub">All transactions are encrypted and 100% secure.</p>
+              </div>
+              <div class="card-brands">
+                <i class="fa-brands fa-cc-visa"></i>
+                <i class="fa-brands fa-cc-mastercard"></i>
+                <i class="fa-brands fa-cc-apple-pay"></i>
+              </div>
+            </div>
+
+            <div class="fields-grid">
+              <div class="form-group">
+                <label for="cardHolder">Cardholder Name *</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-id-card"></i>
+                  <input id="cardHolder" type="text" [(ngModel)]="cardHolder" name="cardHolder" placeholder="JOHN DOE" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cardNumber">Card Number *</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-credit-card"></i>
+                  <input id="cardNumber" type="text" [(ngModel)]="cardNumber" name="cardNumber" placeholder="4532 •••• •••• 8891" maxlength="19" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="fields-grid two-cols">
+              <div class="form-group">
+                <label for="expiryDate">Expiry Date *</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-calendar"></i>
+                  <input id="expiryDate" type="text" [(ngModel)]="expiryDate" name="expiryDate" placeholder="MM / YY" maxlength="5" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cvv">Security Code (CVV) *</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-lock"></i>
+                  <input id="cvv" type="password" [(ngModel)]="cvv" name="cvv" placeholder="•••" maxlength="4" required />
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <!-- RIGHT COLUMN: ORDER SUMMARY SIDEBAR -->
+      <aside class="summary-sidebar">
+        <div class="summary-card">
+          <h2 class="summary-title">Order Summary</h2>
+
+          <!-- EVENT MINI PREVIEW -->
+          <div class="event-mini-card">
+            @if (event()?.imageUrl) {
+              <img [src]="event()?.imageUrl" [alt]="event()?.title" class="event-thumb" />
+            } @else {
+              <!-- Fallback icon block that perfectly mirrors the image dimensions -->
+              <div class="event-thumb fallback-thumb">
+                <i class="fa-solid fa-calendar-days"></i>
+              </div>
+            }
+            <div class="event-mini-info">
+              <span class="mini-category">{{ event()?.category | uppercase }}</span>
+              <h3 class="mini-title">{{ event()?.title }}</h3>
+
+              @if (schedule(); as currentSchedule) {
+                <p class="mini-meta"><i class="fa-solid fa-location-dot"></i> {{ currentSchedule.venueName }}, {{ currentSchedule.city }}</p>
+                <p class="mini-meta"><i class="fa-regular fa-calendar"></i> {{ currentSchedule.dateAndTime | date:'EEE, d MMM yyyy, HH:mm' }}</p>
+              }
+
+            </div>
+          </div>
+
+          <!-- SELECTED TICKETS LIST -->
+          <div class="tickets-summary-block">
+            <div class="section-label">
+              <span>Tickets</span>
+              <span class="count-badge">{{ selectedSeatsList().length }}</span>
+            </div>
+
+            <ul class="checkout-seats-list">
+              @for (seat of selectedSeatsList(); track seat.id) {
+                <li class="checkout-seat-row">
+                  <div class="seat-label-group">
+                    <span class="seat-pos">Row {{ seat.row }}, Seat {{ seat.number }}</span>
+                    <span class="seat-tier">{{ seat.sector | uppercase }}</span>
+                  </div>
+                  <span class="seat-cost">{{ seat.price | currency:'EUR':'symbol':'1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <!-- TOTALS -->
+          <div class="price-breakdown">
+            <div class="breakdown-row">
+              <span>Subtotal</span>
+              <span>{{ subtotal() | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="breakdown-row">
+              <span>Service Fee</span>
+              <span>{{ bookingFee() | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="breakdown-row grand-total">
+              <span>Total to Pay</span>
+              <span class="total-highlight">{{ grandTotal() | currency:'EUR':'symbol':'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn-pay"
+            [disabled]="isProcessing() || selectedSeatsList().length === 0"
+            (click)="onSubmitPayment()"
+          >
+            @if (isProcessing()) {
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <span>Processing Payment...</span>
+            } @else {
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Pay {{ grandTotal() | currency:'EUR':'symbol':'1.2-2' }}</span>
+            }
+          </button>
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <!-- CONFIRMATION SUCCESS STATE -->
+    <section class="confirmation-card">
+      <div class="success-icon-badge">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <span class="ref-pill">Booking Reference: <strong>{{ orderReference() }}</strong></span>
+      <h1 class="confirm-title">You're Going to {{ event()?.title }}!</h1>
+      <p class="confirm-sub">
+        We've sent your digital tickets and receipt to <strong>{{ email }}</strong>.
+      </p>
+
+      <div class="ticket-pass-box">
+        <div class="pass-header">
+          <div>
+            <h3>{{ event()?.title }}</h3>
+
+            @if (schedule(); as currentSchedule) {
+              <p>
+                {{ currentSchedule.venueName }}, {{ currentSchedule.city }}
+              </p>
+            }
+
+          </div>
+
+          @if (schedule(); as currentSchedule) {
+            <span class="pass-date">{{ currentSchedule.dateAndTime | date:'d MMM yyyy, HH:mm' }}</span>
+          }
+
+        </div>
+
+        <div class="pass-seats">
+          @for (seat of selectedSeatsList(); track seat.id) {
+            <div class="pass-seat-chip">
+              <i class="fa-solid fa-ticket"></i>
+              <span>Row {{ seat.row }} • Seat {{ seat.number }} ({{ seat.sector | uppercase }})</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="confirm-actions">
+        <button type="button" class="btn-primary-home" (click)="backToHome()">
+          <i class="fa-solid fa-house"></i>
+          <span>Back to Home</span>
+        </button>
+      </div>
+    </section>
+  }
+</main>

@@ -1,0 +1,206 @@
+.tickets-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.page-header {
+  margin-bottom: 2.5rem;
+}
+
+.page-title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--text-heading, #0f172a);
+  margin: 0 0 0.5rem 0;
+}
+
+.page-subtitle {
+  color: var(--text-muted, #64748b);
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.tickets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 2rem;
+}
+
+/* DIGITAL TICKET CARD */
+.digital-ticket {
+  display: flex;
+  background-color: var(--surface-color, #ffffff);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color, #e2e8f0);
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.digital-ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+/* PERFORATED CUTOUT EFFECT */
+.digital-ticket::before,
+.digital-ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  background-color: var(--surface-alt, #f8fafc);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  border: 1px solid var(--border-color, #e2e8f0);
+  z-index: 1;
+}
+
+.digital-ticket::before {
+  left: -0.75rem;
+  border-right-color: transparent;
+  border-top-color: transparent;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.digital-ticket::after {
+  right: -0.75rem;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* LEFT SIDE: QR CODE */
+.ticket-visuals {
+  padding: 1.5rem;
+  background-color: var(--surface-alt, #f1f5f9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px dashed var(--border-color, #cbd5e1);
+  gap: 0.75rem;
+  min-width: 140px;
+}
+
+.qr-code {
+  width: 110px;
+  height: 110px;
+  border-radius: 0.5rem;
+  mix-blend-mode: multiply; /* Blends QR background neatly */
+}
+
+.ticket-id-hint {
+  font-family: monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+  letter-spacing: 0.05em;
+}
+
+/* RIGHT SIDE: EVENT DETAILS */
+.ticket-details {
+  padding: 1.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.event-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-heading, #0f172a);
+  margin: 0 0 1rem 0;
+  line-height: 1.25;
+}
+
+.info-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-color, #334155);
+  font-size: 0.9rem;
+  margin-bottom: 0.6rem;
+  font-weight: 500;
+}
+
+.info-group i {
+  color: var(--primary-color, #ff4757);
+  width: 16px;
+  text-align: center;
+}
+
+/* BOTTOM STRIP: SEAT & PRICE */
+.seat-info-strip {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.seat-badge, .price-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.price-badge {
+  text-align: right;
+}
+
+.seat-info-strip .label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted, #94a3b8);
+  letter-spacing: 0.05em;
+}
+
+.seat-info-strip .value {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-heading, #0f172a);
+}
+
+/* EMPTY / LOADING STATES */
+.loading-state, .empty-state {
+  text-align: center;
+  padding: 5rem 1rem;
+  color: var(--text-muted, #64748b);
+  font-size: 1.1rem;
+  background-color: var(--surface-color, #ffffff);
+  border-radius: 1rem;
+  border: 1px dashed var(--border-color, #cbd5e1);
+}
+
+.empty-state i {
+  font-size: 3.5rem;
+  color: var(--border-color, #e2e8f0);
+  margin-bottom: 1.25rem;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .tickets-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .digital-ticket {
+    flex-direction: column;
+  }
+
+  .ticket-visuals {
+    border-right: none;
+    border-bottom: 2px dashed var(--border-color, #cbd5e1);
+    min-width: auto;
+  }
+
+  .digital-ticket::before,
+  .digital-ticket::after {
+    display: none; /* Hide perforations on mobile stack */
+  }
+}

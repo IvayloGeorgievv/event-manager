@@ -1,0 +1,91 @@
+@if (authService.isOpen()) {
+  <div class="modal-backdrop" (click)="onBackdropClick($event)">
+    <div class="modal-card">
+
+      <div class="modal-header-row">
+        <div class="form-switch-container">
+          <button
+            type="button"
+            class="switch-pill"
+            [class.active]="authService.mode() === 'login'"
+            (click)="setMode('login')"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            class="switch-pill"
+            [class.active]="authService.mode() === 'register'"
+            (click)="setMode('register')"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <button type="button" class="close-btn" (click)="closeModal()" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        @if (authService.mode() === 'login') {
+          <h2 class="auth-title">Welcome back</h2>
+          <p class="auth-sub">Sign in to complete your booking and access your tickets.</p>
+        } @else {
+          <h2 class="auth-title">Create Account</h2>
+          <p class="auth-sub">Register to save your reservations and view your passes.</p>
+        }
+
+        <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="auth-form">
+          @if (authService.mode() === 'register') {
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="firstName">First Name</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-user"></i>
+                  <input id="firstName" type="text" formControlName="firstName" placeholder="John" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-user"></i>
+                  <input id="lastName" type="text" formControlName="lastName" placeholder="Doe" />
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-envelope"></i>
+              <input id="email" type="email" formControlName="email" placeholder="name@example.com" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-lock"></i>
+              <input id="password" type="password" formControlName="password" placeholder="••••••••" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" [disabled]="isLoading">
+            {{ isLoading ? 'Processing...' : (authService.mode() === 'login' ? 'Sign In' : 'Create Account') }}
+          </button>
+
+          <!-- ERROR MESSAGE PLACED UNDER THE BUTTON -->
+          @if (errorMessage) {
+            <div class="submit-error">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>{{ errorMessage }}</span>
+            </div>
+          }
+        </form>
+      </div>
+
+    </div>
+  </div>
+}
